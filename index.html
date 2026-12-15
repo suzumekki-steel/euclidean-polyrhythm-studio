@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Euclidean Polyrhythm Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="transport-header" aria-label="Transport and Preset Controls">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-text">
+          <h1 class="brand-title">Euclidean Polyrhythm Studio</h1>
+          <p class="brand-subtitle">ユークリッド・ポリリズム・シーケンサー</p>
+        </div>
+      </div>
+
+      <div class="transport-cluster">
+        <button
+          id="play-toggle-btn"
+          class="btn btn-transport"
+          type="button"
+          aria-pressed="false"
+          title="Play / Stop (Space)"
+        >
+          <span class="transport-dot" aria-hidden="true"></span>
+          <span id="play-toggle-label">Play</span>
+        </button>
+
+        <div class="meter-control">
+          <label for="bpm-slider" class="control-label">BPM</label>
+          <input
+            id="bpm-slider"
+            class="studio-range"
+            type="range"
+            min="30"
+            max="300"
+            step="1"
+            value="118"
+          >
+          <input
+            id="bpm-number"
+            class="studio-number mono"
+            type="number"
+            min="30"
+            max="300"
+            step="1"
+            value="118"
+            aria-label="Tempo in BPM"
+          >
+        </div>
+
+        <div class="meter-control">
+          <label for="swing-slider" class="control-label">Swing</label>
+          <input
+            id="swing-slider"
+            class="studio-range"
+            type="range"
+            min="0"
+            max="75"
+            step="1"
+            value="12"
+          >
+          <span id="swing-readout" class="readout-pill mono">12%</span>
+        </div>
+
+        <div class="cycle-readout" aria-live="polite">
+          <div class="cycle-item">
+            <span class="control-label">Cycle LCM</span>
+            <span id="lcm-readout" class="mono readout-strong">24</span>
+          </div>
+          <div class="cycle-item">
+            <span class="control-label">Step</span>
+            <span id="tick-readout" class="mono readout-strong">01</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="preset-cluster">
+        <div class="preset-select-wrap">
+          <label for="preset-select" class="control-label">Preset</label>
+          <select id="preset-select" class="studio-select" aria-label="Built-in Presets"></select>
+        </div>
+        <button id="export-json-btn" class="btn btn-secondary" type="button">Export JSON</button>
+        <button id="import-json-btn" class="btn btn-secondary" type="button">Import JSON</button>
+      </div>
+    </header>
+
+    <main class="workspace-grid">
+      <section class="panel stage-panel" aria-label="Circular Polyrhythm Geometry Visualizer">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Circular Geometry</h2>
+            <span id="active-preset-badge" class="badge mono">Afro-Cuban 12/8 &amp; Tresillo</span>
+          </div>
+          <span class="panel-hint mono">12:00 = Step 1</span>
+        </div>
+
+        <div class="svg-stage-wrap">
+          <svg
+            id="geometry-svg"
+            class="geometry-svg"
+            viewBox="0 0 520 520"
+            role="img"
+            aria-label="Concentric Euclidean polyrhythm rings and polygons"
+          ></svg>
+        </div>
+
+        <div id="track-legend" class="track-legend" aria-label="Active Track Legend"></div>
+      </section>
+
+      <section class="panel rack-panel" aria-label="Multi-Track Sequencer Matrix">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Sequencer Matrix</h2>
+            <span id="track-count-badge" class="badge mono">4 / 8 Tracks</span>
+          </div>
+          <div class="rack-actions">
+            <button id="clear-overrides-btn" class="btn btn-ghost" type="button">Reset Edits</button>
+            <button id="add-track-btn" class="btn btn-primary" type="button">+ Add Track</button>
+          </div>
+        </div>
+
+        <div id="track-rack" class="track-rack"></div>
+      </section>
+    </main>
+
+    <div id="status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+    <div
+      id="json-drawer-backdrop"
+      class="drawer-backdrop"
+      hidden
+    >
+      <section
+        id="json-drawer"
+        class="json-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="json-drawer-title"
+      >
+        <div class="drawer-header">
+          <div>
+            <h2 id="json-drawer-title" class="panel-title">Preset JSON Export / Import</h2>
+            <p class="drawer-subtitle">Share or load validated polyrhythm configurations (schema v1).</p>
+          </div>
+          <button id="close-drawer-btn" class="btn btn-ghost" type="button" aria-label="Close JSON drawer">Close</button>
+        </div>
+
+        <label for="json-textarea" class="control-label">Preset JSON Payload</label>
+        <textarea
+          id="json-textarea"
+          class="json-textarea mono"
+          rows="13"
+          spellcheck="false"
+          placeholder="Paste a valid Euclidean Polyrhythm Studio JSON preset here..."
+        ></textarea>
+
+        <div id="json-status" class="json-status" role="status" aria-live="polite"></div>
+
+        <div class="drawer-footer">
+          <div class="drawer-footer-left">
+            <button id="refresh-export-btn" class="btn btn-secondary" type="button">Load Current</button>
+            <button id="copy-json-btn" class="btn btn-secondary" type="button">Copy JSON</button>
+          </div>
+          <div class="drawer-footer-right">
+            <button id="apply-import-btn" class="btn btn-primary" type="button">Validate &amp; Import</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
